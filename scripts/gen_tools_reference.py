@@ -30,7 +30,7 @@ def render(tools: list) -> str:
     out = [
         "# Tool reference",
         "",
-        "Generated from `docs/tools.json` (a `tools/list` result captured 2026-11-27 from a local copy of the server, version 0.1.0).",
+        "Generated from `docs/tools.json` (a `tools/list` result captured 2026-11-28 from a local copy of the server, version 0.2.0, launch configuration: the two rules tools are switched off and not listed).",
         "Do not edit by hand: run `python scripts/gen_tools_reference.py`. The live server's `tools/list` is authoritative.",
         "",
         f"{len(tools)} tools. All are read-only, idempotent and closed-world.",

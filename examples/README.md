@@ -1,7 +1,7 @@
 # Examples
 
-All examples use only the calculators and `list_rule_classes`. The public endpoint `https://mcp.dirtslingintech.com/mcp` is
-not live yet; each script takes a URL argument so you can point it at a local copy.
+All examples use only the calculators and `list_rule_classes` (12 tools in server version 0.2.0; the examples call a few of them).
+The public endpoint is `https://mcp.dirtslingintech.com/mcp`; each script takes a URL argument so you can point it at a local copy.
 
 ## Python (`python_client.py`)
 Official `mcp` client. Lists tools, calls two calculators and `list_rule_classes`, checks `is_error` and `status`.

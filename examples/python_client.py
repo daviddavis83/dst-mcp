@@ -1,6 +1,6 @@
 """Call the DST public MCP server with the official Python client.
 
-    python examples/python_client.py                      # public endpoint (not live yet)
+    python examples/python_client.py                      # public endpoint (live)
     python examples/python_client.py --url http://127.0.0.1:8765/mcp
 
 Needs `mcp` (pip install mcp==2.3.0). Lists the tools, then calls the calculators (and list_rule_classes)
