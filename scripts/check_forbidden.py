@@ -79,6 +79,8 @@ def main() -> int:
     for path in sorted(ROOT.rglob("*")):
         rel = path.relative_to(ROOT)
         parts = rel.parts
+        if parts[0] == ".git":
+            continue  # the published repo's own git metadata, not content
         if path.is_dir():
             if parts[-1] in FORBIDDEN_DIRS:
                 problems.append(f"forbidden directory: {rel}/")
