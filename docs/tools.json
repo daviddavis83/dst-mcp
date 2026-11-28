@@ -1,0 +1,1612 @@
+[
+  {
+    "name": "list_rule_classes",
+    "title": "Which USRA race classes and seasons are covered",
+    "description": "List which sanctioning bodies, seasons and dirt-track classes (for example USRA Modified, Late Model, Stock Car, B-Mod, Hobby Stock) Dirt Slingin' Tech holds structured rule data for: one row per class per season with the rulebook revision and its season_status ('current' = newest season the sanction publishes, 'historical' = older, 'superseded' = DST holds only an older season than the newest published). Use it to answer 'which classes or seasons do you cover'. It returns names only, no rules or measurements. Do not use it for rules themselves or for setup advice. The first text line names the seasons held.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sanction": {
+          "anyOf": [
+            {
+              "maxLength": 40,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional sanction slug filter, e.g. 'usra'.",
+          "title": "Sanction"
+        }
+      },
+      "title": "list_rule_classesArguments"
+    },
+    "outputSchema": {
+      "$defs": {
+        "ClassInfo": {
+          "additionalProperties": false,
+          "properties": {
+            "sanction": {
+              "description": "Sanction slug.",
+              "title": "Sanction",
+              "type": "string"
+            },
+            "slug": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "description": "'class' or 'book' (a sanction-wide rulebook).",
+              "title": "Kind",
+              "type": "string"
+            },
+            "season": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The season of this row. A class held in several seasons has one row per season.",
+              "title": "Season"
+            },
+            "season_status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "current",
+                    "historical",
+                    "superseded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "'current': the newest season the sanction publishes. 'historical': an older season, returned only because it was asked for by name; not the current rules. 'superseded': the sanction has published a newer season than DST holds for this class; these older rules are NOT the current rules.",
+              "title": "Season Status"
+            },
+            "seasons_held": {
+              "description": "Every season held for this class, newest first.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Seasons Held",
+              "type": "array"
+            },
+            "rulebook": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rulebook revision label as DST recorded it.",
+              "title": "Rulebook"
+            },
+            "diagram": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Body diagram label, if the sanction publishes one.",
+              "title": "Diagram"
+            },
+            "has_body": {
+              "description": "True when DST holds body measurement rows for this class.",
+              "title": "Has Body",
+              "type": "boolean"
+            },
+            "has_book": {
+              "description": "True when DST holds a whole-rulebook summary for this class.",
+              "title": "Has Book",
+              "type": "boolean"
+            },
+            "measurement_count": {
+              "title": "Measurement Count",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "sanction",
+            "slug",
+            "name",
+            "kind",
+            "season",
+            "rulebook",
+            "diagram",
+            "has_body",
+            "has_book",
+            "measurement_count"
+          ],
+          "title": "ClassInfo",
+          "type": "object"
+        },
+        "Currency": {
+          "additionalProperties": false,
+          "description": "Whether the data held is the newest season the sanction publishes.",
+          "properties": {
+            "held_season": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Held Season"
+            },
+            "latest_published_season": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Newest season the sanction's official site publishes, as last checked by DST.",
+              "title": "Latest Published Season"
+            },
+            "superseded": {
+              "description": "True when the sanction has published a newer season than DST holds.",
+              "title": "Superseded",
+              "type": "boolean"
+            },
+            "checked_on": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Date DST last checked the sanction's site (YYYY-MM-DD).",
+              "title": "Checked On"
+            },
+            "source_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Source Url"
+            }
+          },
+          "required": [
+            "held_season",
+            "latest_published_season",
+            "superseded",
+            "checked_on"
+          ],
+          "title": "Currency",
+          "type": "object"
+        },
+        "Provenance": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "official_rule_transcription",
+                "dst_summary_of_official_rule",
+                "documented_rulebook_conflict",
+                "engineering_formula",
+                "dst_definition"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/Source"
+              },
+              "title": "Sources",
+              "type": "array"
+            },
+            "methodology_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Calculator methodology version, for calculations.",
+              "title": "Methodology Version"
+            },
+            "data_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Content hash of the DST rules data used, for lookups.",
+              "title": "Data Version"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "Provenance",
+          "type": "object"
+        },
+        "SanctionInfo": {
+          "additionalProperties": false,
+          "properties": {
+            "slug": {
+              "title": "Slug",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "season": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Newest season of the data DST holds for this sanction, or null if none.",
+              "title": "Season"
+            },
+            "season_status": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "current",
+                    "historical",
+                    "superseded"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Status of that newest held season. 'current': the newest season the sanction publishes. 'historical': an older season, returned only because it was asked for by name; not the current rules. 'superseded': the sanction has published a newer season than DST holds for this class; these older rules are NOT the current rules.",
+              "title": "Season Status"
+            },
+            "seasons_held": {
+              "description": "Every season DST holds data for, newest first.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Seasons Held",
+              "type": "array"
+            },
+            "latest_published_season": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Newest season the sanction publishes, as last checked by DST (null if unchecked).",
+              "title": "Latest Published Season"
+            },
+            "official_rules_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Official Rules Url"
+            },
+            "class_count": {
+              "title": "Class Count",
+              "type": "integer"
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Set when DST holds no class data.",
+              "title": "Note"
+            }
+          },
+          "required": [
+            "slug",
+            "name",
+            "season",
+            "official_rules_url",
+            "class_count"
+          ],
+          "title": "SanctionInfo",
+          "type": "object"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "organization": {
+              "description": "Who published the source, e.g. 'USRA'.",
+              "title": "Organization",
+              "type": "string"
+            },
+            "document": {
+              "description": "Document title with its revision, as DST recorded it.",
+              "title": "Document",
+              "type": "string"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Where the original can be read, if known.",
+              "title": "Url"
+            },
+            "rule_numbers": {
+              "description": "Rule numbers cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Rule Numbers",
+              "type": "array"
+            },
+            "diagram_items": {
+              "description": "Diagram letters cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Diagram Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "organization",
+            "document"
+          ],
+          "title": "Source",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_information",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/Provenance"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "missing_information": {
+          "description": "What the caller must supply or check when status is not 'ok'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "attribution": {
+          "default": "Dirt Slingin' Tech (https://dirtslingintech.com)",
+          "title": "Attribution",
+          "type": "string"
+        },
+        "currency": {
+          "description": "Per sanction in this result: whether DST's season is the newest published. Read it before presenting any value as current.",
+          "items": {
+            "$ref": "#/$defs/Currency"
+          },
+          "title": "Currency",
+          "type": "array"
+        },
+        "sanctions": {
+          "items": {
+            "$ref": "#/$defs/SanctionInfo"
+          },
+          "title": "Sanctions",
+          "type": "array"
+        },
+        "classes": {
+          "items": {
+            "$ref": "#/$defs/ClassInfo"
+          },
+          "title": "Classes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ClassListResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "calculate_gear_ratio",
+    "title": "Final drive gear ratio (rear end, quick change)",
+    "description": "Final drive (rear end) gear ratio for a dirt or circle-track race car. Give the ring and pinion ratio (for example 4.86) and, for a quick change, the two spur gear tooth counts; optionally the transmission gear (1.0 = direct drive). Returns the quick-change spur ratio, rear end ratio, transmission ratio and final drive ratio separately. Use for 'what is my final drive', 'what rear end ratio does this quick change gear set give', 'quick change gear ratio'. Do not use it to pick a gear for a track or to check class legality. To turn a ratio into RPM or mph, use calculate_gear_speed_rpm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ring_and_pinion": {
+          "description": "Ring and pinion (rear end) ratio, e.g. 4.86.",
+          "maximum": 10,
+          "minimum": 1.5,
+          "title": "Ring And Pinion",
+          "type": "number"
+        },
+        "transmission_ratio": {
+          "default": 1.0,
+          "description": "Transmission gear ratio in use; 1.0 for direct drive, e.g. 1.0 or 1.28.",
+          "maximum": 4,
+          "minimum": 0.5,
+          "title": "Transmission Ratio",
+          "type": "number"
+        },
+        "quick_change_driving_teeth": {
+          "anyOf": [
+            {
+              "maximum": 80,
+              "minimum": 10,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tooth count of the quick-change spur gear on the input shaft (the one turned by the driveshaft), e.g. 30. Give with quick_change_driven_teeth.",
+          "title": "Quick Change Driving Teeth"
+        },
+        "quick_change_driven_teeth": {
+          "anyOf": [
+            {
+              "maximum": 80,
+              "minimum": 10,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tooth count of the quick-change spur gear on the pinion shaft, e.g. 32. Give with quick_change_driving_teeth.",
+          "title": "Quick Change Driven Teeth"
+        }
+      },
+      "required": [
+        "ring_and_pinion"
+      ],
+      "title": "calculate_gear_ratioArguments"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Provenance": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "official_rule_transcription",
+                "dst_summary_of_official_rule",
+                "documented_rulebook_conflict",
+                "engineering_formula",
+                "dst_definition"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/Source"
+              },
+              "title": "Sources",
+              "type": "array"
+            },
+            "methodology_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Calculator methodology version, for calculations.",
+              "title": "Methodology Version"
+            },
+            "data_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Content hash of the DST rules data used, for lookups.",
+              "title": "Data Version"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "Provenance",
+          "type": "object"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "organization": {
+              "description": "Who published the source, e.g. 'USRA'.",
+              "title": "Organization",
+              "type": "string"
+            },
+            "document": {
+              "description": "Document title with its revision, as DST recorded it.",
+              "title": "Document",
+              "type": "string"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Where the original can be read, if known.",
+              "title": "Url"
+            },
+            "rule_numbers": {
+              "description": "Rule numbers cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Rule Numbers",
+              "type": "array"
+            },
+            "diagram_items": {
+              "description": "Diagram letters cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Diagram Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "organization",
+            "document"
+          ],
+          "title": "Source",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_information",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/Provenance"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "missing_information": {
+          "description": "What the caller must supply or check when status is not 'ok'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "attribution": {
+          "default": "Dirt Slingin' Tech (https://dirtslingintech.com)",
+          "title": "Attribution",
+          "type": "string"
+        },
+        "ring_and_pinion_ratio": {
+          "title": "Ring And Pinion Ratio",
+          "type": "number"
+        },
+        "quick_change_spur_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "driven teeth / driving teeth; None without a quick change.",
+          "title": "Quick Change Spur Ratio"
+        },
+        "rear_end_ratio": {
+          "description": "ring and pinion x quick change spur ratio.",
+          "title": "Rear End Ratio",
+          "type": "number"
+        },
+        "transmission_ratio": {
+          "title": "Transmission Ratio",
+          "type": "number"
+        },
+        "final_drive_ratio": {
+          "description": "rear end ratio x transmission ratio.",
+          "title": "Final Drive Ratio",
+          "type": "number"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "ring_and_pinion_ratio",
+        "rear_end_ratio",
+        "transmission_ratio",
+        "final_drive_ratio",
+        "formula"
+      ],
+      "title": "FinalDriveResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "calculate_gear_speed_rpm",
+    "title": "RPM and mph for a gear ratio and tire rollout",
+    "description": "Solve one unknown for a race car from the other two plus tire size: engine RPM at a given mph, mph at a given RPM, or the overall gear ratio that gives an RPM at a speed. Tire size is rollout (circumference, inches) or tire diameter. Use for 'what RPM will I turn at 90 mph with a 4.86 and 85 inch rollout', 'top speed at 7000 RPM', 'what final drive for 7000 RPM at 90 mph'. gear_ratio is the overall ratio from engine to wheel (see calculate_gear_ratio). Assumes no tire growth or slip. Do not use without a tire size: ask the user for rollout or diameter.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "solve_for": {
+          "description": "Which value to compute; give the other two of rpm, speed_mph and gear_ratio.",
+          "enum": [
+            "rpm",
+            "speed_mph",
+            "gear_ratio"
+          ],
+          "title": "Solve For",
+          "type": "string"
+        },
+        "rpm": {
+          "anyOf": [
+            {
+              "maximum": 15000,
+              "minimum": 100,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Engine RPM, e.g. 7000. Leave out when solving for rpm.",
+          "title": "Rpm"
+        },
+        "speed_mph": {
+          "anyOf": [
+            {
+              "maximum": 250,
+              "minimum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Road speed in miles per hour, e.g. 90. Leave out when solving for speed_mph.",
+          "title": "Speed Mph"
+        },
+        "gear_ratio": {
+          "anyOf": [
+            {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Overall ratio from engine to wheel (final drive ratio), e.g. 4.86. Leave out when solving for gear_ratio.",
+          "title": "Gear Ratio"
+        },
+        "tire_circumference_in": {
+          "anyOf": [
+            {
+              "maximum": 160,
+              "minimum": 40,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tire rollout: distance the tire travels in one turn, in inches, e.g. 85. Give this or tire_diameter_in.",
+          "title": "Tire Circumference In"
+        },
+        "tire_diameter_in": {
+          "anyOf": [
+            {
+              "maximum": 52,
+              "minimum": 12,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Tire diameter in inches, e.g. 27. Give this or tire_circumference_in, not both.",
+          "title": "Tire Diameter In"
+        }
+      },
+      "required": [
+        "solve_for"
+      ],
+      "title": "calculate_gear_speed_rpmArguments"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Provenance": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "official_rule_transcription",
+                "dst_summary_of_official_rule",
+                "documented_rulebook_conflict",
+                "engineering_formula",
+                "dst_definition"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/Source"
+              },
+              "title": "Sources",
+              "type": "array"
+            },
+            "methodology_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Calculator methodology version, for calculations.",
+              "title": "Methodology Version"
+            },
+            "data_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Content hash of the DST rules data used, for lookups.",
+              "title": "Data Version"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "Provenance",
+          "type": "object"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "organization": {
+              "description": "Who published the source, e.g. 'USRA'.",
+              "title": "Organization",
+              "type": "string"
+            },
+            "document": {
+              "description": "Document title with its revision, as DST recorded it.",
+              "title": "Document",
+              "type": "string"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Where the original can be read, if known.",
+              "title": "Url"
+            },
+            "rule_numbers": {
+              "description": "Rule numbers cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Rule Numbers",
+              "type": "array"
+            },
+            "diagram_items": {
+              "description": "Diagram letters cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Diagram Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "organization",
+            "document"
+          ],
+          "title": "Source",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_information",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/Provenance"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "missing_information": {
+          "description": "What the caller must supply or check when status is not 'ok'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "attribution": {
+          "default": "Dirt Slingin' Tech (https://dirtslingintech.com)",
+          "title": "Attribution",
+          "type": "string"
+        },
+        "solve_for": {
+          "enum": [
+            "rpm",
+            "speed_mph",
+            "gear_ratio"
+          ],
+          "title": "Solve For",
+          "type": "string"
+        },
+        "rpm": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rpm"
+        },
+        "speed_mph": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speed Mph"
+        },
+        "gear_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gear Ratio"
+        },
+        "tire_circumference_in": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tire Circumference In"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "solve_for",
+        "formula"
+      ],
+      "title": "SpeedRpmResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "calculate_cross_weight",
+    "title": "Cross weight (wedge) percent from corner weights",
+    "description": "Cross weight percent, also called wedge or diagonal percentage, from the four corner scale weights of a race car (LF, RF, LR, RR, same unit): (RF + LR) / total. Also returns total weight and front, rear, left and right weight percent. Use whenever the user gives corner weights or asks 'what is my cross weight' or 'what is my wedge'. Do not use to recommend a target cross weight, springs or adjustments; DST does not publish one. For left rear minus right rear, use calculate_rear_bite.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "lf": {
+          "description": "Left-front corner scale weight in the chosen unit, e.g. 620.",
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Lf",
+          "type": "number"
+        },
+        "rf": {
+          "description": "Right-front corner scale weight in the chosen unit, e.g. 540.",
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Rf",
+          "type": "number"
+        },
+        "lr": {
+          "description": "Left-rear corner scale weight in the chosen unit, e.g. 650.",
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Lr",
+          "type": "number"
+        },
+        "rr": {
+          "description": "Right-rear corner scale weight in the chosen unit, e.g. 600.",
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Rr",
+          "type": "number"
+        },
+        "unit": {
+          "description": "Unit of every corner weight you give: 'lb' (pounds) or 'kg'. Use one unit for all.",
+          "enum": [
+            "lb",
+            "kg"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lf",
+        "rf",
+        "lr",
+        "rr",
+        "unit"
+      ],
+      "title": "calculate_cross_weightArguments"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Provenance": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "official_rule_transcription",
+                "dst_summary_of_official_rule",
+                "documented_rulebook_conflict",
+                "engineering_formula",
+                "dst_definition"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/Source"
+              },
+              "title": "Sources",
+              "type": "array"
+            },
+            "methodology_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Calculator methodology version, for calculations.",
+              "title": "Methodology Version"
+            },
+            "data_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Content hash of the DST rules data used, for lookups.",
+              "title": "Data Version"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "Provenance",
+          "type": "object"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "organization": {
+              "description": "Who published the source, e.g. 'USRA'.",
+              "title": "Organization",
+              "type": "string"
+            },
+            "document": {
+              "description": "Document title with its revision, as DST recorded it.",
+              "title": "Document",
+              "type": "string"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Where the original can be read, if known.",
+              "title": "Url"
+            },
+            "rule_numbers": {
+              "description": "Rule numbers cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Rule Numbers",
+              "type": "array"
+            },
+            "diagram_items": {
+              "description": "Diagram letters cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Diagram Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "organization",
+            "document"
+          ],
+          "title": "Source",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_information",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/Provenance"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "missing_information": {
+          "description": "What the caller must supply or check when status is not 'ok'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "attribution": {
+          "default": "Dirt Slingin' Tech (https://dirtslingintech.com)",
+          "title": "Attribution",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "lb",
+            "kg"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "total_weight": {
+          "title": "Total Weight",
+          "type": "number"
+        },
+        "cross_weight_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cross Weight Percent"
+        },
+        "front_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Front Percent"
+        },
+        "rear_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rear Percent"
+        },
+        "left_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Left Percent"
+        },
+        "right_percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Right Percent"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "unit",
+        "total_weight",
+        "formula"
+      ],
+      "title": "CrossWeightResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "calculate_rear_bite",
+    "title": "Rear bite: left rear minus right rear weight",
+    "description": "Left-rear bite as Dirt Slingin' Tech defines it: left rear (LR) corner scale weight minus right rear (RR), in lb or kg, positive when the left rear is heavier. Use when a user asks for rear bite or 'left rear bite' from scale weights. Other shops define bite differently (for example by spring preload or rear percent); do not use this for those, or to suggest a bite target. For cross weight use calculate_cross_weight.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "lr": {
+          "description": "Left-rear corner scale weight in the chosen unit, e.g. 650.",
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Lr",
+          "type": "number"
+        },
+        "rr": {
+          "description": "Right-rear corner scale weight in the chosen unit, e.g. 600.",
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Rr",
+          "type": "number"
+        },
+        "unit": {
+          "description": "Unit of every corner weight you give: 'lb' (pounds) or 'kg'. Use one unit for all.",
+          "enum": [
+            "lb",
+            "kg"
+          ],
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lr",
+        "rr",
+        "unit"
+      ],
+      "title": "calculate_rear_biteArguments"
+    },
+    "outputSchema": {
+      "$defs": {
+        "Provenance": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "official_rule_transcription",
+                "dst_summary_of_official_rule",
+                "documented_rulebook_conflict",
+                "engineering_formula",
+                "dst_definition"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/Source"
+              },
+              "title": "Sources",
+              "type": "array"
+            },
+            "methodology_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Calculator methodology version, for calculations.",
+              "title": "Methodology Version"
+            },
+            "data_version": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Content hash of the DST rules data used, for lookups.",
+              "title": "Data Version"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "Provenance",
+          "type": "object"
+        },
+        "Source": {
+          "additionalProperties": false,
+          "properties": {
+            "organization": {
+              "description": "Who published the source, e.g. 'USRA'.",
+              "title": "Organization",
+              "type": "string"
+            },
+            "document": {
+              "description": "Document title with its revision, as DST recorded it.",
+              "title": "Document",
+              "type": "string"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Where the original can be read, if known.",
+              "title": "Url"
+            },
+            "rule_numbers": {
+              "description": "Rule numbers cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Rule Numbers",
+              "type": "array"
+            },
+            "diagram_items": {
+              "description": "Diagram letters cited.",
+              "items": {
+                "type": "string"
+              },
+              "title": "Diagram Items",
+              "type": "array"
+            }
+          },
+          "required": [
+            "organization",
+            "document"
+          ],
+          "title": "Source",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "insufficient_information",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "provenance": {
+          "items": {
+            "$ref": "#/$defs/Provenance"
+          },
+          "title": "Provenance",
+          "type": "array"
+        },
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "missing_information": {
+          "description": "What the caller must supply or check when status is not 'ok'.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "attribution": {
+          "default": "Dirt Slingin' Tech (https://dirtslingintech.com)",
+          "title": "Attribution",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "lb",
+            "kg"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "left_rear_bite": {
+          "title": "Left Rear Bite",
+          "type": "number"
+        },
+        "sign_convention": {
+          "title": "Sign Convention",
+          "type": "string"
+        },
+        "formula": {
+          "title": "Formula",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "unit",
+        "left_rear_bite",
+        "sign_convention",
+        "formula"
+      ],
+      "title": "RearBiteResult",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

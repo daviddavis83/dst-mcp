@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dst-racing": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote@0.17.1", "https://mcp.dirtslingintech.com/mcp"]
+    }
+  }
+}

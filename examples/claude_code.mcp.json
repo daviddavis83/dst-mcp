@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "dst-racing": {
+      "type": "http",
+      "url": "https://mcp.dirtslingintech.com/mcp"
+    }
+  }
+}

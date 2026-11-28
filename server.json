@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.dirtslingintech/racing-tools",
+  "title": "Dirt Track Setup Calculators (Dirt Slingin' Tech)",
+  "description": "Dirt track gear ratio, RPM at mph, cross weight and rear bite calculators, plus USRA class list.",
+  "version": "0.1.0",
+  "websiteUrl": "https://dirtslingintech.com/developers",
+  "repository": {
+    "url": "https://github.com/daviddavis83/dst-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.dirtslingintech.com/mcp"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Forbidden-content check
+        run: python scripts/check_forbidden.py
+      - name: Tool reference is current
+        run: python scripts/gen_tools_reference.py --check
+      - name: Lint Python examples
+        run: |
+          pip install ruff
+          ruff check examples scripts
+          python -m py_compile examples/*.py scripts/*.py
+      - name: Lint shell and JSON examples
+        run: |
+          bash -n examples/curl_jsonrpc.sh
+          for f in examples/*.json server.json docs/tools.json; do python -m json.tool "$f" > /dev/null; done
+      - name: Check TypeScript example syntax
+        run: node --check examples/typescript_client.mjs

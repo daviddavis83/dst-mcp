@@ -1,0 +1,25 @@
+Dirt Track Setup Calculators: public integration kit
+Copyright 2026 Dirt Slingin Tech
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Scope of the license
+  The Apache License 2.0 covers only the original integration code and documentation in this
+  repository: README and docs, examples/, scripts/, skill/, server.json and CI configuration.
+  It does not cover the Dirt Slingin' Tech server's source code (not in this repository), the
+  rule data it serves, or anything returned by the live service.
+
+Third-party material, not licensed here
+  "USRA", "United States Racing Association", their rule numbers, rule text, class names and
+  diagrams belong to their owners. This repository contains none of that material and grants no
+  rights in it. Dirt Slingin' Tech is not affiliated with, endorsed by or sponsored by USRA.
+  Other product names (Claude, Cursor, VS Code, OpenAI, LangChain and so on) belong to their
+  owners and are used only to say which client a configuration is for.
+
+Service output and terms
+  Results returned by the DST service are governed by the service terms at
+  https://dirtslingintech.com/developers/terms, not by this license.
+
+Trademarks
+  The Apache License does not grant permission to use the Dirt Slingin' Tech name, logos or
+  marks, except to describe where this kit comes from.
